@@ -1,4 +1,4 @@
-from fastapi import UploadFile
+from fastapi import UploadFile, HTTPException
 
 from app.ai_models.whisper import WhisperClient
 from app.services.translation_service import translate_text
@@ -20,16 +20,13 @@ async def translate_video(
     parameter required.
     """
     if not file and not video_url:
-        return {"error": "Either file or video_url must be provided"}
+        raise HTTPException(status_code=400, detail="Either file or video_url must be provided")
 
     segments = await whisper.transcribe(file, url=video_url)
     translated_segments = []
     for segment in segments:
-        localized = adapt_culture(
-            translate_text(segment["text"], source_lang=None, target_lang=target_lang),
-            tone=tone,
-            target_lang=target_lang,
-        )
+        translated = await translate_text(segment["text"], source_lang=None, target_lang=target_lang)
+        localized = adapt_culture(translated, tone=tone, target_lang=target_lang)
         translated_segments.append({**segment, "text": localized})
 
     srt_text = build_srt(translated_segments)

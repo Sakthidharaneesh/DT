@@ -120,13 +120,25 @@ export default function VideoTranslation() {
           </div>
           <div className="output-pane">
             {result ? (
-              <div className="segments-list">
-                {result.segments.map((s, i) => (
-                  <div key={i} className="segment-item">
-                    <span className="timestamp">[{s.start.toFixed(2)} - {s.end.toFixed(2)}]</span>
-                    <p>{s.text}</p>
+              <div className="space-y-4">
+                <div className="segments-list">
+                  {result.segments.map((s, i) => (
+                    <div key={i} className="segment-item">
+                      <span className="timestamp">[{s.start.toFixed(2)} - {s.end.toFixed(2)}]</span>
+                      <p>{s.text}</p>
+                    </div>
+                  ))}
+                </div>
+                {result.srt && (
+                  <div>
+                    <h4 className="mb-2 text-sm font-semibold text-ink-900 dark:text-ink-100">
+                      SRT preview
+                    </h4>
+                    <pre className="whitespace-pre-wrap rounded-2xl border border-ink-200/70 bg-white/80 p-4 text-xs leading-6 text-ink-700 dark:border-ink-700/70 dark:bg-ink-900/70 dark:text-ink-200">
+                      {result.srt}
+                    </pre>
                   </div>
-                ))}
+                )}
               </div>
             ) : 'Caption preview will appear here.'}
           </div>

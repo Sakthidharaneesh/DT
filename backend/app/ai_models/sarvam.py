@@ -1,3 +1,5 @@
+import base64
+
 import httpx
 from fastapi import UploadFile
 
@@ -46,7 +48,7 @@ class SarvamClient:
         self.stt_endpoint       = "https://api.sarvam.ai/speech-to-text"
         self.translate_endpoint = "https://api.sarvam.ai/translate"
         self.tts_endpoint       = "https://api.sarvam.ai/text-to-speech"
-        self.stt_model  = "saaras:v2"
+        self.stt_model  = "saarika:v2.5"
         self.tts_model  = "bulbul:v2"
         self.translate_model = "mayura:v1"
         self.default_voice   = "meera"
@@ -74,15 +76,18 @@ class SarvamClient:
             "language_code": language_code,
         }
 
-        async with httpx.AsyncClient(timeout=60) as client:
-            response = await client.post(
-                self.stt_endpoint,
-                headers=headers,
-                data=data,
-                files=files,
-            )
-            response.raise_for_status()
-            payload = response.json()
+        try:
+            async with httpx.AsyncClient(timeout=60) as client:
+                response = await client.post(
+                    self.stt_endpoint,
+                    headers=headers,
+                    data=data,
+                    files=files,
+                )
+                response.raise_for_status()
+                payload = response.json()
+        except httpx.HTTPError:
+            return ""
 
         return (
             payload.get("text")
@@ -117,11 +122,13 @@ class SarvamClient:
         }
         payload = {
             "input":                text,
-            "source_language_code": source_lang,
             "target_language_code": target_lang,
             "model":                self.translate_model,
             "enable_preprocessing": False,
         }
+        # Sarvam requires a source language code field; send 'auto' when the
+        # caller didn't provide one so the service can perform language detection.
+        payload["source_language_code"] = source_lang or "auto"
 
         try:
             async with httpx.AsyncClient(timeout=30) as client:
@@ -172,17 +179,42 @@ class SarvamClient:
             "target_language_code": target_lang_code,
         }
 
-        async with httpx.AsyncClient(timeout=60) as client:
-            response = await client.post(self.tts_endpoint, headers=headers, json=payload)
-            response.raise_for_status()
-            data = response.json()
+        try:
+            async with httpx.AsyncClient(timeout=60) as client:
+                response = await client.post(self.tts_endpoint, headers=headers, json=payload)
+                response.raise_for_status()
+                data = response.json()
+        except httpx.HTTPError:
+            return ""
 
-        return (
+        audio_url = (
             data.get("audio_url")
             or data.get("url")
             or data.get("audio")
-            or ""
         )
+        if audio_url:
+            return audio_url
+
+        audios = data.get("audios") or []
+        if audios:
+            first_audio = audios[0]
+            if isinstance(first_audio, dict):
+                first_audio = (
+                    first_audio.get("audio")
+                    or first_audio.get("data")
+                    or first_audio.get("base64")
+                    or first_audio.get("content")
+                    or ""
+                )
+
+            if isinstance(first_audio, str) and first_audio:
+                return f"data:audio/wav;base64,{first_audio}"
+
+            if isinstance(first_audio, bytes) and first_audio:
+                encoded_audio = base64.b64encode(first_audio).decode("ascii")
+                return f"data:audio/wav;base64,{encoded_audio}"
+
+        return ""
 
     # ------------------------------------------------------------------
     # Helpers

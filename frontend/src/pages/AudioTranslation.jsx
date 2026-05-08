@@ -1,20 +1,33 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { languages } from '../data/options'
+
+const SUPPORTED_VOICES = [
+  { id: 'meera', label: 'Meera (Female)' },
+  { id: 'pavithra', label: 'Pavithra (Female)' },
+  { id: 'maitreyi', label: 'Maitreyi (Female)' },
+  { id: 'anushka', label: 'Anushka (Female)' },
+  { id: 'diya', label: 'Diya (Female)' },
+  { id: 'arvind', label: 'Arvind (Male)' },
+]
 
 export default function AudioTranslation() {
   const [file, setFile] = useState(null)
   const [targetLang, setTargetLang] = useState('Hindi')
   const [tone, setTone] = useState('Professional')
+  const [voice, setVoice] = useState('meera')
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
+  const mediaRecorderRef = useRef(null)
+  const recordedChunksRef = useRef([])
 
   const handleUpload = async () => {
-    if (!file) return alert('Please upload an audio file')
+    if (!file) return alert('Please upload or record an audio file')
     setLoading(true)
     const formData = new FormData()
     formData.append('file', file)
     formData.append('target_lang', targetLang)
     formData.append('tone', tone)
+    formData.append('voice', voice)
 
     try {
       const resp = await fetch('http://localhost:8000/translate/audio', {
@@ -25,8 +38,42 @@ export default function AudioTranslation() {
       setResult(data)
     } catch (err) {
       console.error(err)
+      alert('Upload failed')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const startRecording = async () => {
+    recordedChunksRef.current = []
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const mediaRecorder = new MediaRecorder(stream)
+      mediaRecorderRef.current = mediaRecorder
+
+      mediaRecorder.addEventListener('dataavailable', (e) => {
+        if (e.data.size > 0) recordedChunksRef.current.push(e.data)
+      })
+
+      mediaRecorder.addEventListener('stop', () => {
+        const blob = new Blob(recordedChunksRef.current, { type: 'audio/webm' })
+        const audioFile = new File([blob], 'recording.webm', { type: blob.type })
+        setFile(audioFile)
+      })
+
+      mediaRecorder.start()
+    } catch (err) {
+      console.error('Recording error', err)
+      alert('Could not start recording: please allow microphone access')
+    }
+  }
+
+  const stopRecording = () => {
+    const mediaRecorder = mediaRecorderRef.current
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop()
+      // stop all tracks
+      mediaRecorder.stream?.getTracks().forEach((t) => t.stop())
     }
   }
 
@@ -34,7 +81,7 @@ export default function AudioTranslation() {
     <div className="page">
       <div className="page-header">
         <h1>Audio Translation</h1>
-        <p>Upload speech and generate localized voice tracks.</p>
+        <p>Upload speech or record live, then generate localized voice tracks.</p>
       </div>
       <div className="grid-two">
         <section className="card">
@@ -42,7 +89,7 @@ export default function AudioTranslation() {
             className="upload-box"
             onClick={() => document.getElementById('audio-input').click()}
           >
-            {file ? file.name : 'Drop audio files here or click to upload'}
+            {file ? file.name : 'Drop audio files here or click to upload / record'}
             <input
               id="audio-input"
               type="file"
@@ -51,6 +98,7 @@ export default function AudioTranslation() {
               onChange={(e) => setFile(e.target.files[0])}
             />
           </div>
+
           <div className="row">
             <label className="field compact">
               <span>Target language</span>
@@ -60,6 +108,7 @@ export default function AudioTranslation() {
                 ))}
               </select>
             </label>
+
             <label className="field compact">
               <span>Tone</span>
               <select value={tone} onChange={(e) => setTone(e.target.value)}>
@@ -70,14 +119,36 @@ export default function AudioTranslation() {
               </select>
             </label>
           </div>
+
+          <div className="row" style={{ marginTop: 8 }}>
+            <label className="field compact">
+              <span>Voice</span>
+              <select value={voice} onChange={(e) => setVoice(e.target.value)}>
+                {SUPPORTED_VOICES.map((v) => (
+                  <option key={v.id} value={v.id}>{v.label}</option>
+                ))}
+              </select>
+            </label>
+
+            <div className="field compact">
+              <span>Record</span>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button className="secondary" onClick={startRecording}>Start</button>
+                <button className="secondary" onClick={stopRecording}>Stop</button>
+              </div>
+            </div>
+          </div>
+
           <button
             className="primary"
             onClick={handleUpload}
             disabled={loading}
+            style={{ marginTop: 12 }}
           >
             {loading ? 'Processing...' : 'Translate audio'}
           </button>
         </section>
+
         <section className="card output-card">
           <div className="output-header">
             <h3>Localized voice output</h3>
@@ -87,6 +158,7 @@ export default function AudioTranslation() {
               </a>
             )}
           </div>
+
           <div className="output-pane">
             {result ? (
               <div className="result-content">

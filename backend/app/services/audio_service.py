@@ -1,7 +1,6 @@
 from fastapi import UploadFile
 
 from app.ai_models.sarvam import SarvamClient
-from app.services.translation_service import translate_text
 from app.services.cultural_service import adapt_culture
 
 sarvam = SarvamClient()
@@ -13,15 +12,24 @@ async def translate_audio(
     voice: str | None = None,
     tone: str | None = None,
 ) -> dict:
-    """Transcribe, translate, culturally adapt, and synthesise speech.
+    """Transcribe, translate (using Sarvam), culturally adapt, and synthesize speech.
 
-    Cultural adaptation is derived from ``target_lang`` — no explicit region
-    parameter required.
+    This pipeline uses Sarvam for STT, translation, and TTS to avoid conflicts
+    with other model backends.
     """
+    # Transcribe using Sarvam STT
     transcript = await sarvam.speech_to_text(file)
-    translated = translate_text(transcript, source_lang=None, target_lang=target_lang)
+
+    # Translate using Sarvam's translation model. Sarvam expects BCP-47 codes
+    # so convert the human language name to the code used by Sarvam.
+    target_code = sarvam.lang_code(target_lang)
+    translated = await sarvam.translate(transcript, source_lang=None, target_lang=target_code)
+
+    # Optionally perform cultural adaptation (keeps same surface API).
     localized = adapt_culture(translated, tone=tone, target_lang=target_lang)
-    audio_url = await sarvam.text_to_speech(localized, target_lang=target_lang, voice=voice)
+
+    # Synthesize using Sarvam TTS — pass the BCP-47 target code and selected voice.
+    audio_url = await sarvam.text_to_speech(localized, target_lang_code=target_code, voice=voice)
 
     return {
         "transcript": transcript,

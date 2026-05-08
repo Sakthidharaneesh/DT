@@ -1,0 +1,17 @@
+{
+  "name": "node-caption-service",
+  "version": "1.0.0",
+  "description": "Optimized YouTube audio streaming + transcription service",
+  "main": "controllers/captionController.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node ./server.js"
+  },
+  "dependencies": {
+    "axios": "^1.5.0",
+    "form-data": "^4.0.0",
+    "ffmpeg-static": "^5.1.0",
+    "lru-cache": "^10.1.0",
+    "ytdl-core": "^4.11.0"
+  }
+}

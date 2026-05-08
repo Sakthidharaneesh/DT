@@ -4,6 +4,7 @@ import { languages } from '../data/options'
 
 export default function TextLocalization() {
   const [text, setText] = useState('')
+  const [sourceLang, setSourceLang] = useState('Auto detect')
   const [targetLang, setTargetLang] = useState('Hindi')
   const [tone, setTone] = useState('Formal')
   const [result, setResult] = useState('')
@@ -12,12 +13,19 @@ export default function TextLocalization() {
   const handleLocalize = async () => {
     setLoading(true)
     try {
-      const response = await translateText({
+      const payload = {
         text,
-        source_lang: 'Auto detect',
         target_lang: targetLang,
         tone,
-      })
+      }
+      // Send null for source_lang to indicate auto-detection on the server
+      if (sourceLang && sourceLang.toLowerCase() !== 'auto detect') {
+        payload.source_lang = sourceLang
+      } else {
+        payload.source_lang = null
+      }
+
+      const response = await translateText(payload)
       setResult(response.localized_text || '')
     } catch (error) {
       setResult('Unable to reach the API. Start the backend first.')
@@ -55,9 +63,10 @@ export default function TextLocalization() {
           <div className="row">
             <label className="field compact">
               <span>Source language</span>
-              <select>
+              <select value={sourceLang} onChange={(e) => setSourceLang(e.target.value)}>
+                <option>Auto detect</option>
                 {languages.map(lang => (
-                  <option key={lang}>{lang}</option>
+                  <option key={lang} value={lang}>{lang}</option>
                 ))}
               </select>
             </label>

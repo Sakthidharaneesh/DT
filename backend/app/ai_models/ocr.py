@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 
 from fastapi import UploadFile
 
@@ -44,6 +45,8 @@ def _extract_pdf_text(path: Path) -> str:
         for page in doc:
             pix = page.get_pixmap(dpi=200)
             image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+            # Ensure tesseract is available before calling pytesseract
+            _ensure_tesseract()
             text_blocks.append(pytesseract.image_to_string(image))
     finally:
         doc.close()
@@ -74,4 +77,19 @@ def _extract_image_text(path: Path) -> str:
     from PIL import Image
 
     image = Image.open(path)
+    # Ensure tesseract binary is present
+    _ensure_tesseract()
     return pytesseract.image_to_string(image).strip()
+
+
+def _ensure_tesseract() -> None:
+    """Raise a clear error if the tesseract binary is not installed on the system.
+
+    Many environments have the Python `pytesseract` package but lack the
+    `tesseract` executable; this helper gives a helpful hint how to install it.
+    """
+    if shutil.which("tesseract"):
+        return
+    raise RuntimeError(
+        "Tesseract not found. Install the Tesseract OCR binary (e.g. on Windows: 'winget install UB-Mannheim.Tesseract' or on macOS: 'brew install tesseract') and ensure it's on PATH."
+    )
