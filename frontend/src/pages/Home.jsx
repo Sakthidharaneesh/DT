@@ -1,9 +1,7 @@
-import { motion } from 'framer-motion'
-import { Globe2, Sparkles, Subtitles, AudioLines, FileText, ShieldAlert } from 'lucide-react'
-import SectionHeader from '../components/SectionHeader'
-import FeatureStat from '../components/FeatureStat'
-import Badge from '../components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
+import { motion } from 'framer-motion';
+import { Globe2, Sparkles, Subtitles, AudioLines, FileText, ShieldAlert, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import Galaxy from '../components/ui/Galaxy';
 
 const features = [
   {
@@ -36,135 +34,127 @@ const features = [
     description: 'Gemini prompts tuned for regional resonance.',
     icon: Sparkles,
   },
-]
+];
 
 const stats = [
   { label: 'Live locales', value: '6+' },
   { label: 'Avg. response', value: '1.4s' },
   { label: 'Accuracy', value: '94%' },
-]
-
-const realtime = [
-  {
-    title: 'Realtime translation chat',
-    detail: 'Stream multilingual chat responses with per-speaker tone maps.',
-  },
-  {
-    title: 'AI subtitle generator',
-    detail: 'Auto-generate captions and apply cultural edits in seconds.',
-  },
-  {
-    title: 'Accessibility mode',
-    detail: 'Auto-captioning and high-contrast localized overlays.',
-  },
-  {
-    title: 'Voice translation',
-    detail: 'Bidirectional speech translation for live meetings.',
-  },
-  {
-    title: 'Multilingual AI assistant',
-    detail: 'Context-aware assistant that answers in local dialects.',
-  },
-]
+];
 
 export default function Home() {
   return (
-    <div className="space-y-10">
-      <section className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="space-y-6">
-          <Badge tone="success">Enterprise localization</Badge>
-          <h1 className="text-4xl font-semibold leading-tight text-ink-900 dark:text-ink-100 md:text-5xl">
-            Localize content with cultural intelligence, not just translation.
-          </h1>
-          <p className="text-lg text-ink-600 dark:text-ink-300">
-            polylingua orchestrates multilingual content workflows across text, audio, video, and
+    <div className="page" style={{ position: 'relative' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0, overflow: 'hidden', borderRadius: '16px' }}>
+        <Galaxy saturation={0.8} twinkleIntensity={0.5} hueShift={210} mouseInteraction={true} transparent={true} />
+      </div>
+      
+      <motion.section 
+        className="hero-card"
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        style={{ position: 'relative', zIndex: 1, background: 'rgba(255, 255, 255, 0.05)', backdropFilter: 'blur(10px)' }}
+      >
+        <div className="hero-content" style={{ maxWidth: '800px', margin: '0 auto', textAlign: 'center' }}>
+          <motion.p 
+            className="hero-kicker"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+          >
+            Polylingua Enterprise
+          </motion.p>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            Localize content with <span>cultural intelligence</span>, not just translation.
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            style={{ margin: '0 auto 30px', fontSize: '18px' }}
+          >
+            Polylingua orchestrates multilingual content workflows across text, audio, video, and
             documents with real-time accessibility and bias defense built in.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Badge tone="neutral">mT5 Translation</Badge>
-            <Badge tone="neutral">Gemini Adaptation</Badge>
-            <Badge tone="neutral">Whisper Captions</Badge>
-            <Badge tone="neutral">Sarvam Audio</Badge>
-          </div>
+          </motion.p>
+          
+          <motion.div 
+            className="hero-actions"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            style={{ justifyContent: 'center', display: 'flex', gap: '16px', flexWrap: 'wrap' }}
+          >
+            <Link to="/login">
+              <button className="secondary" style={{ padding: '0.75rem 1.5rem', fontWeight: '500' }}>
+                Log In
+              </button>
+            </Link>
+            <Link to="/signup">
+              <button className="primary" style={{ padding: '0.75rem 1.5rem', fontWeight: '500' }}>
+                Sign Up
+              </button>
+            </Link>
+            <Link to="/dashboard">
+              <button className="primary" style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.3)' }}>
+                Open Dashboard <ArrowRight size={18} />
+              </button>
+            </Link>
+          </motion.div>
         </div>
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="glass-panel space-y-5"
-        >
-          <SectionHeader
-            title="Localization signal map"
-            subtitle="Track tone shifts, cultural risks, and accessibility coverage across regions."
-          />
-          <div className="grid gap-4 md:grid-cols-3">
-            {stats.map((stat) => (
-              <FeatureStat key={stat.label} {...stat} />
-            ))}
-          </div>
-          <div className="rounded-2xl border border-ink-200/60 bg-white/70 p-4 dark:border-ink-700/70 dark:bg-ink-900/70">
-            <p className="text-xs uppercase tracking-[0.2em] text-ink-500 dark:text-ink-400">
-              Live accessibility
-            </p>
-            <p className="mt-3 text-sm text-ink-700 dark:text-ink-200">
-              Auto-captioning + language toggles are enabled for meetings and broadcasts.
-            </p>
-          </div>
-        </motion.div>
-      </section>
+      </motion.section>
 
-      <section className="space-y-6">
-        <SectionHeader
-          title="AI modules"
-          subtitle="Build localization workflows with composable AI services."
-        />
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {features.map((feature) => (
-            <Card key={feature.title}>
-              <CardHeader className="flex items-center gap-3">
-                <div className="rounded-2xl bg-ink-100 p-3 text-ink-700">
-                  <feature.icon size={20} />
-                </div>
-                <div>
-                  <CardTitle>{feature.title}</CardTitle>
-                  <CardDescription>{feature.description}</CardDescription>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="flex flex-wrap gap-2 text-xs text-ink-500">
-                  <span>Secure</span>
-                  <span>•</span>
-                  <span>Composable</span>
-                  <span>•</span>
-                  <span>Monitored</span>
-                </div>
-              </CardContent>
-            </Card>
+      <section className="section">
+        <h2 style={{ marginBottom: '24px' }}>Localization Signal Map</h2>
+        <div className="stat-grid">
+          {stats.map((stat, i) => (
+            <motion.div 
+              key={stat.label}
+              className="stat-card"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.7 + i * 0.1 }}
+            >
+              <div className="stat-icon">
+                <Globe2 size={20} />
+              </div>
+              <div>
+                <p className="stat-value">{stat.value}</p>
+                <p className="stat-label">{stat.label}</p>
+              </div>
+            </motion.div>
           ))}
         </div>
       </section>
 
-      <section className="space-y-6">
-        <SectionHeader
-          title="Realtime studio"
-          subtitle="Activate advanced workflows for live localization and accessibility."
-        />
-        <div className="grid gap-4 md:grid-cols-2">
-          {realtime.map((item) => (
-            <Card key={item.title}>
-              <CardHeader>
-                <CardTitle>{item.title}</CardTitle>
-                <CardDescription>{item.detail}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <span className="text-xs uppercase tracking-[0.2em] text-ink-500 dark:text-ink-400">
-                  Coming online
-                </span>
-              </CardContent>
-            </Card>
+      <section className="section">
+        <h2 style={{ marginBottom: '24px' }}>AI Modules</h2>
+        <div className="tool-grid">
+          {features.map((feature, i) => (
+            <motion.div 
+              key={feature.title} 
+              className="tool-card"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8 + i * 0.1 }}
+            >
+              <div className="tool-icon">
+                <feature.icon size={22} color="#38bdf8" />
+              </div>
+              <div>
+                <h3 style={{ margin: '0 0 6px', fontSize: '16px' }}>{feature.title}</h3>
+                <p style={{ margin: 0, fontSize: '13px', color: '#92a0bd', lineHeight: 1.5 }}>
+                  {feature.description}
+                </p>
+              </div>
+            </motion.div>
           ))}
         </div>
       </section>
     </div>
-  )
+  );
 }

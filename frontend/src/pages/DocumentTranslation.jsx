@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { languages } from '../data/options'
 import { translateDocument } from '../lib/api'
+import Particles from '../components/ui/Particles'
+import SpotlightCard from '../components/ui/SpotlightCard'
 
 export default function DocumentTranslation() {
   const [file, setFile] = useState(null)
@@ -57,63 +59,77 @@ export default function DocumentTranslation() {
   }
 
   return (
-    <div className="page">
-      <div className="page-header">
-        <h1>Document Translation</h1>
-        <p>Translate PDFs, slides, and documents with layout preservation.</p>
+    <div className="page" style={{ position: 'relative' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0, pointerEvents: 'none' }}>
+        <Particles 
+          particleCount={250}
+          particleSpread={12}
+          speed={0.15}
+          particleBaseSize={80}
+          moveParticlesOnHover={true}
+          alphaParticles={true}
+          disableRotation={false}
+        />
       </div>
-      <div className="grid-two">
-        <section className="card">
-          <div
-            className="upload-box"
-            onClick={() => document.getElementById('doc-input').click()}
-          >
-            {file ? file.name : 'Drop documents here or click to upload'}
-            <input
-              id="doc-input"
-              type="file"
-              hidden
-              accept=".pdf,.docx,.pptx,.txt"
-              onChange={(e) => setFile(e.target.files[0])}
-            />
-          </div>
 
-          <div className="row">
-            <label className="field compact">
-              <span>Target language</span>
-              <select value={targetLang} onChange={(e) => setTargetLang(e.target.value)}>
-                {languages.map((lang) => (
-                  <option key={lang} value={lang}>{lang}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <button className="primary" onClick={handleTranslate} disabled={loading}>
-            {loading ? 'Translating...' : 'Translate document'}
-          </button>
-        </section>
-        <section className="card output-card">
-          <div className="output-header">
-            <h3>Document output</h3>
-            {result?.localized_text && (
-              <button className="text-link" onClick={downloadLocalized}>
-                Download localized file
-              </button>
-            )}
-          </div>
-          <div className="output-pane">
-            {result ? (
-              <div>
-                <h4>Extracted text</h4>
-                <div style={{ whiteSpace: 'pre-wrap' }}>{result.extracted_text}</div>
-                <h4 style={{ marginTop: 12 }}>Localized output</h4>
-                <div style={{ whiteSpace: 'pre-wrap' }}>{result.localized_text}</div>
-              </div>
-            ) : (
-              'Translated document preview will appear here.'
-            )}
-          </div>
-        </section>
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <div className="page-header">
+          <h1>Document Translation</h1>
+          <p>Translate PDFs, slides, and documents with layout preservation.</p>
+        </div>
+        <div className="grid-two">
+          <SpotlightCard className="card">
+            <div
+              className="upload-box"
+              onClick={() => document.getElementById('doc-input').click()}
+            >
+              {file ? file.name : 'Drop documents here or click to upload'}
+              <input
+                id="doc-input"
+                type="file"
+                hidden
+                accept=".pdf,.docx,.pptx,.txt"
+                onChange={(e) => setFile(e.target.files[0])}
+              />
+            </div>
+
+            <div className="row">
+              <label className="field compact">
+                <span>Target language</span>
+                <select value={targetLang} onChange={(e) => setTargetLang(e.target.value)}>
+                  {languages.map((lang) => (
+                    <option key={lang} value={lang}>{lang}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <button className="primary" onClick={handleTranslate} disabled={loading}>
+              {loading ? 'Translating...' : 'Translate document'}
+            </button>
+          </SpotlightCard>
+          <SpotlightCard className="card output-card">
+            <div className="output-header">
+              <h3>Document output</h3>
+              {result?.localized_text && (
+                <button className="text-link" onClick={downloadLocalized}>
+                  Download localized file
+                </button>
+              )}
+            </div>
+            <div className="output-pane">
+              {result ? (
+                <div>
+                  <h4>Extracted text</h4>
+                  <div style={{ whiteSpace: 'pre-wrap' }}>{result.extracted_text}</div>
+                  <h4 style={{ marginTop: 12 }}>Localized output</h4>
+                  <div style={{ whiteSpace: 'pre-wrap' }}>{result.localized_text}</div>
+                </div>
+              ) : (
+                'Translated document preview will appear here.'
+              )}
+            </div>
+          </SpotlightCard>
+        </div>
       </div>
     </div>
   )

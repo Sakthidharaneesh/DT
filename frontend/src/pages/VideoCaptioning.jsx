@@ -1,9 +1,7 @@
 import { useState, useRef } from 'react'
-import SectionHeader from '../components/SectionHeader'
-import Button from '../components/ui/button'
-import Select from '../components/ui/select'
-import Progress from '../components/ui/progress'
 import { generateCaptions } from '../lib/api'
+import Particles from '../components/ui/Particles'
+import SpotlightCard from '../components/ui/SpotlightCard'
 
 export default function VideoCaptioning() {
   const [youtubeUrl, setYoutubeUrl] = useState('')
@@ -141,121 +139,132 @@ export default function VideoCaptioning() {
   }
 
   return (
-    <div className="space-y-8">
-      <SectionHeader
-        title="Video Captioning"
-        subtitle="Generate captions from YouTube videos using AI-powered transcription"
-      />
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="glass-panel space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-ink-900 dark:text-ink-100 mb-2">
-              YouTube URL
-            </label>
-            <input
-              ref={inputRef}
-              type="text"
-              placeholder="https://www.youtube.com/watch?v=..."
-              value={youtubeUrl}
-              onChange={(e) => setYoutubeUrl(e.target.value)}
-              className="w-full px-4 py-2 rounded-lg border border-ink-200/70 bg-white/80 text-ink-900 placeholder-ink-400 dark:border-ink-700/70 dark:bg-ink-900/70 dark:text-ink-100 dark:placeholder-ink-500 focus:outline-none focus:ring-2 focus:ring-accent-500"
-              disabled={loading}
-              onKeyPress={(e) => {
-                if (e.key === 'Enter' && !loading) {
-                  handleGenerateCaptions()
-                }
-              }}
-            />
-          </div>
+    <div className="page" style={{ position: 'relative' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0, pointerEvents: 'none' }}>
+        <Particles 
+          particleCount={250}
+          particleSpread={12}
+          speed={0.15}
+          particleBaseSize={80}
+          moveParticlesOnHover={true}
+          alphaParticles={true}
+          disableRotation={false}
+        />
+      </div>
 
-          <div>
-            <label className="block text-sm font-medium text-ink-900 dark:text-ink-100 mb-2">
-              Output Format
-            </label>
-            <Select
-              value={format}
-              onChange={(e) => setFormat(e.target.value)}
-              disabled={loading}
-            >
-              <option value="json">JSON (Detailed)</option>
-              <option value="srt">SRT (Subtitle Format)</option>
-            </Select>
-          </div>
-
-          {error && (
-            <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 text-red-700 dark:text-red-300 text-sm">
-              {error}
-            </div>
-          )}
-
-          <Button
-            onClick={handleGenerateCaptions}
-            disabled={loading}
-            className="w-full"
-          >
-            {loading ? 'Generating Captions...' : 'Generate Captions'}
-          </Button>
-
-          {loading && (
-            <div className="space-y-2">
-              <Progress value={progress} />
-              <p className="text-xs text-ink-600 dark:text-ink-400">
-                {progress === 10 ? 'Downloading audio...' : progress === 50 ? 'Transcribing...' : 'Processing...'}
-              </p>
-            </div>
-          )}
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <div className="page-header">
+          <h1>Video Captioning</h1>
+          <p>Generate captions from YouTube videos using AI-powered transcription</p>
         </div>
 
-        <div className="glass-panel space-y-4">
-          <h3 className="text-lg font-semibold text-ink-900 dark:text-ink-100">
-            Caption Preview
-          </h3>
-          {captions ? (
-            <div className="rounded-2xl border border-ink-200/70 bg-white/80 p-4 text-sm text-ink-700 dark:border-ink-700/70 dark:bg-ink-900/70 dark:text-ink-200 max-h-64 overflow-y-auto font-mono whitespace-pre-wrap break-words">
-              {format === 'json' 
-                ? captions 
-                : captions.split('\n').slice(0, 20).join('\n') + (captions.split('\n').length > 20 ? '\n...' : '')
-              }
+        <div className="grid-two">
+          <SpotlightCard className="card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="field">
+              <label>YouTube URL</label>
+              <input
+                ref={inputRef}
+                type="text"
+                placeholder="https://www.youtube.com/watch?v=..."
+                value={youtubeUrl}
+                onChange={(e) => setYoutubeUrl(e.target.value)}
+                disabled={loading}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter' && !loading) {
+                    handleGenerateCaptions()
+                  }
+                }}
+              />
             </div>
-          ) : (
-            <div className="rounded-2xl border border-ink-200/70 bg-white/80 p-4 text-sm text-ink-500 dark:border-ink-700/70 dark:bg-ink-900/70 dark:text-ink-400">
-              Captions will appear here once generated
-            </div>
-          )}
-          
-          <div className="flex flex-col gap-2">
-            <Button
-              onClick={handleDownloadSrt}
-              disabled={!captions}
-              variant="ghost"
-              className="w-full"
-            >
-              Download .srt
-            </Button>
-            <Button
-              onClick={handleDownloadJson}
-              disabled={!captions}
-              variant="soft"
-              className="w-full"
-            >
-              Download .json
-            </Button>
-            <Button
-              onClick={handleDownloadTranscript}
-              disabled={!captions}
-              variant="soft"
-              className="w-full"
-            >
-              Download Transcript
-            </Button>
-          </div>
 
-          {segments.length > 0 && (
-            <div className="text-xs text-ink-600 dark:text-ink-400">
-              <p>📊 Generated {segments.length} caption segments</p>
-              <p>⏱️ Duration: {segments[segments.length - 1]?.end.toFixed(1)}s</p>
+            <div className="field">
+              <label>Output Format</label>
+              <select
+                value={format}
+                onChange={(e) => setFormat(e.target.value)}
+                disabled={loading}
+              >
+                <option value="json">JSON (Detailed)</option>
+                <option value="srt">SRT (Subtitle Format)</option>
+              </select>
             </div>
-          )}
+
+            {error && (
+              <div style={{ padding: '12px', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.1)', color: '#fca5a5', fontSize: '13px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                {error}
+              </div>
+            )}
+
+            <button
+              onClick={handleGenerateCaptions}
+              disabled={loading}
+              className="primary"
+              style={{ width: '100%', marginTop: '8px' }}
+            >
+              {loading ? 'Generating Captions...' : 'Generate Captions'}
+            </button>
+
+            {loading && (
+              <div style={{ marginTop: '12px' }}>
+                <div style={{ width: '100%', height: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '4px', overflow: 'hidden' }}>
+                  <div style={{ width: `${progress}%`, height: '100%', background: '#2dd4bf', transition: 'width 0.3s' }}></div>
+                </div>
+                <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#9aa6c1' }}>
+                  {progress === 10 ? 'Downloading audio...' : progress === 50 ? 'Transcribing...' : 'Processing...'}
+                </p>
+              </div>
+            )}
+          </SpotlightCard>
+
+          <SpotlightCard className="card output-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="output-header">
+              <h3 style={{ margin: 0, fontSize: '18px' }}>Caption Preview</h3>
+            </div>
+            
+            <div className="output-pane" style={{ flex: 1, overflowY: 'auto', maxHeight: '300px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontFamily: 'monospace', fontSize: '13px' }}>
+              {captions ? (
+                format === 'json' 
+                  ? captions 
+                  : captions.split('\n').slice(0, 20).join('\n') + (captions.split('\n').length > 20 ? '\n...' : '')
+              ) : (
+                'Captions will appear here once generated'
+              )}
+            </div>
+            
+            <div className="row" style={{ marginTop: 'auto' }}>
+              <button
+                onClick={handleDownloadSrt}
+                disabled={!captions}
+                className="secondary"
+                style={{ flex: 1 }}
+              >
+                Download .srt
+              </button>
+              <button
+                onClick={handleDownloadJson}
+                disabled={!captions}
+                className="secondary"
+                style={{ flex: 1 }}
+              >
+                Download .json
+              </button>
+              <button
+                onClick={handleDownloadTranscript}
+                disabled={!captions}
+                className="secondary"
+                style={{ flex: 1 }}
+              >
+                Download Transcript
+              </button>
+            </div>
+
+            {segments.length > 0 && (
+              <div style={{ fontSize: '12px', color: '#9aa6c1', display: 'flex', gap: '16px', marginTop: '8px' }}>
+                <span>📊 Generated {segments.length} caption segments</span>
+                <span>⏱️ Duration: {segments[segments.length - 1]?.end.toFixed(1)}s</span>
+              </div>
+            )}
+          </SpotlightCard>
         </div>
       </div>
     </div>

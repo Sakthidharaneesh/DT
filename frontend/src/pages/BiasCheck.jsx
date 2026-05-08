@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { analyzeBias } from '../lib/api'
+import Particles from '../components/ui/Particles'
+import SpotlightCard from '../components/ui/SpotlightCard'
 
 function HighlightedText({ text, highlights }) {
   if (!text) return null
@@ -63,79 +65,93 @@ export default function BiasCheck() {
   }, [result])
 
   return (
-    <div className="page">
-      <div className="page-header">
-        <h1>Bias Check</h1>
-        <p>Detect bias, toxicity, and cultural sensitivity issues.</p>
+    <div className="page" style={{ position: 'relative' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0, pointerEvents: 'none' }}>
+        <Particles 
+          particleCount={250}
+          particleSpread={12}
+          speed={0.15}
+          particleBaseSize={80}
+          moveParticlesOnHover={true}
+          alphaParticles={true}
+          disableRotation={false}
+        />
       </div>
-      <div className="grid-two">
-        <section className="card">
-          <label className="field">
-            <span>Input text</span>
-            <textarea
-              rows={8}
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              placeholder="Paste content to analyze..."
-            />
-          </label>
-          <button className="primary" onClick={handleAnalyze} disabled={loading}>
-            {loading ? 'Analyzing...' : 'Run bias check'}
-          </button>
-          {error && <p style={{ color: '#ef4444', marginTop: 10 }}>{error}</p>}
-        </section>
-        <section className="card output-card">
-          <div className="output-header">
-            <h3>Safety summary</h3>
-            <span>Score breakdown</span>
-          </div>
-          <div className="output-pane">
-            <p>{result?.summary || 'Analysis results will appear here.'}</p>
-            <div className="row">
-              <div className="metric">
-                <span>Toxicity</span>
-                <strong>{result ? `${Math.round((result.toxicity || 0) * 100)}%` : '--'}</strong>
+
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <div className="page-header">
+          <h1>Bias Check</h1>
+          <p>Detect bias, toxicity, and cultural sensitivity issues.</p>
+        </div>
+        <div className="grid-two">
+          <SpotlightCard className="card">
+            <label className="field">
+              <span>Input text</span>
+              <textarea
+                rows={8}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                placeholder="Paste content to analyze..."
+              />
+            </label>
+            <button className="primary" onClick={handleAnalyze} disabled={loading}>
+              {loading ? 'Analyzing...' : 'Run bias check'}
+            </button>
+            {error && <p style={{ color: '#ef4444', marginTop: 10 }}>{error}</p>}
+          </SpotlightCard>
+          <SpotlightCard className="card output-card">
+            <div className="output-header">
+              <h3>Safety summary</h3>
+              <span>Score breakdown</span>
+            </div>
+            <div className="output-pane">
+              <p>{result?.summary || 'Analysis results will appear here.'}</p>
+              <div className="row">
+                <div className="metric">
+                  <span>Toxicity</span>
+                  <strong>{result ? `${Math.round((result.toxicity || 0) * 100)}%` : '--'}</strong>
+                </div>
+                <div className="metric">
+                  <span>Bias</span>
+                  <strong>{result ? `${Math.round((result.bias || 0) * 100)}%` : '--'}</strong>
+                </div>
+                <div className="metric">
+                  <span>Confidence</span>
+                  <strong>{result ? `${Math.round((result.confidence || 0) * 100)}%` : '--'}</strong>
+                </div>
               </div>
-              <div className="metric">
-                <span>Bias</span>
-                <strong>{result ? `${Math.round((result.bias || 0) * 100)}%` : '--'}</strong>
+
+              <div style={{ marginTop: 14 }}>
+                <strong>Bias types:</strong> {biasTypesLabel}
               </div>
-              <div className="metric">
-                <span>Confidence</span>
-                <strong>{result ? `${Math.round((result.confidence || 0) * 100)}%` : '--'}</strong>
+
+              <div style={{ marginTop: 14 }}>
+                <strong>Highlighted text</strong>
+                <HighlightedText text={text} highlights={result?.flagged_items || []} />
+              </div>
+
+              <div style={{ marginTop: 14 }}>
+                <strong>Flagged phrases</strong>
+                <ul>
+                  {(result?.flagged_items?.length ? result.flagged_items : [{ phrase: 'No explicit phrase flags', type: 'none', suggestion: 'No action needed.' }]).map((item, idx) => (
+                    <li key={`${item.phrase}-${idx}`}>
+                      [{item.type}] "{item.phrase}" - {item.suggestion}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div style={{ marginTop: 14 }}>
+                <strong>Suggestions</strong>
+                <ul>
+                  {(result?.suggestions?.length ? result.suggestions : ['No suggestions needed']).map((s, idx) => (
+                    <li key={`${s}-${idx}`}>{s}</li>
+                  ))}
+                </ul>
               </div>
             </div>
-
-            <div style={{ marginTop: 14 }}>
-              <strong>Bias types:</strong> {biasTypesLabel}
-            </div>
-
-            <div style={{ marginTop: 14 }}>
-              <strong>Highlighted text</strong>
-              <HighlightedText text={text} highlights={result?.flagged_items || []} />
-            </div>
-
-            <div style={{ marginTop: 14 }}>
-              <strong>Flagged phrases</strong>
-              <ul>
-                {(result?.flagged_items?.length ? result.flagged_items : [{ phrase: 'No explicit phrase flags', type: 'none', suggestion: 'No action needed.' }]).map((item, idx) => (
-                  <li key={`${item.phrase}-${idx}`}>
-                    [{item.type}] "{item.phrase}" - {item.suggestion}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div style={{ marginTop: 14 }}>
-              <strong>Suggestions</strong>
-              <ul>
-                {(result?.suggestions?.length ? result.suggestions : ['No suggestions needed']).map((s, idx) => (
-                  <li key={`${s}-${idx}`}>{s}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
+          </SpotlightCard>
+        </div>
       </div>
     </div>
   )

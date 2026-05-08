@@ -1,0 +1,41 @@
+.card-spotlight {
+  position: relative;
+  overflow: hidden;
+  z-index: 0;
+  transition: border-color 0.3s;
+}
+
+.card-spotlight::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+    var(--spotlight-color, rgba(255, 255, 255, 0.1)),
+    transparent 40%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Ensure content is above the spotlight */
+.card-spotlight > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Standard card styling integration if needed */
+.card-spotlight.card {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(20px);
+}

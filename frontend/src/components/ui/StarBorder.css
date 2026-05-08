@@ -1,0 +1,64 @@
+.star-border-container {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  z-index: 0;
+  border-radius: 12px; /* Standard radius for inputs and cards */
+}
+
+.border-gradient-bottom,
+.border-gradient-top {
+  position: absolute;
+  width: 300%;
+  height: 300%;
+  top: -100%;
+  left: -100%;
+  z-index: -1;
+  opacity: 1;
+  pointer-events: none;
+  animation: star-border-rotate linear infinite;
+}
+
+.border-gradient-top {
+  animation-direction: reverse;
+}
+
+@keyframes star-border-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.inner-content {
+  position: relative;
+  z-index: 1;
+  background: #0a0a0a; /* Matches the auth form background */
+  border-radius: inherit;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* Specific styling for when StarBorder is used as a button */
+button.star-border-container {
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+button.star-border-container .inner-content {
+  justify-content: center;
+  padding: 14px;
+}
+
+/* Ensure inputs inside StarBorder look clean */
+.star-border-container input {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}

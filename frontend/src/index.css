@@ -23,6 +23,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  transition: margin-left 0.3s ease;
+}
+
+.sidebar.closed {
+  margin-left: -260px;
 }
 
 .brand-block {

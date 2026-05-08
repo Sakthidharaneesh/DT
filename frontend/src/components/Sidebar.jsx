@@ -6,20 +6,22 @@ import {
   LayoutDashboard,
   ShieldAlert,
   Subtitles,
+  Home,
 } from 'lucide-react'
 
 const links = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/home', label: 'Home', icon: Home },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/text', label: 'Text Localization', icon: Globe2 },
   { to: '/audio', label: 'Audio Translation', icon: AudioLines },
-  { to: '/video', label: 'Video Captioning', icon: Subtitles },
+  { to: '/caption', label: 'Video Captioning', icon: Subtitles },
   { to: '/document', label: 'Document Translation', icon: FileText },
   { to: '/bias', label: 'Bias Check', icon: ShieldAlert },
 ]
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen }) {
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isOpen ? '' : 'closed'}`}>
       <div className="brand-block">
         <div className="brand-mark">PL</div>
         <div>
